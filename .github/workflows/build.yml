@@ -69,6 +69,7 @@ jobs:
             -DSKIA_DIR="$abs_skia" `
             -DSKIA_LIBRARY_DIR="$abs_skia\out\Release-x64" `
             -DSKIA_LIBRARY="$abs_skia\out\Release-x64\skia.lib" `
+            -DENABLE_SCRIPTING=ON `
             -DENABLE_UPDATER=OFF `
             -DENABLE_TESTS=OFF `
             "$abs_src"

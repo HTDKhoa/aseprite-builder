@@ -73,7 +73,7 @@ jobs:
             -DSKIA_DIR="$env:GITHUB_WORKSPACE\skia" `
             -DSKIA_LIBRARY_DIR="$env:GITHUB_WORKSPACE\skia\out\Release-x64" `
             -DSKIA_LIBRARY="$env:GITHUB_WORKSPACE\skia\out\Release-x64\skia.lib" `
-            -DENABLE_SCRIPTING=OFF `
+            -DENABLE_SCRIPTING=ON `
             -DENABLE_OPENSSL=OFF `
             -DENABLE_UPDATER=OFF `
             -DENABLE_TESTS=OFF `
@@ -83,6 +83,24 @@ jobs:
         run: |
           cd build
           ninja -j 4
+
+      - name: Verify Scripting Support
+        shell: powershell
+        run: |
+          $p = New-Object System.Diagnostics.ProcessStartInfo
+          $p.FileName = "$env:GITHUB_WORKSPACE\build\bin\aseprite.exe"
+          $p.Arguments = "-b --help"
+          $p.RedirectStandardOutput = $true
+          $p.RedirectStandardError = $true
+          $p.UseShellExecute = $false
+          $proc = [System.Diagnostics.Process]::Start($p)
+          $out = $proc.StandardOutput.ReadToEnd()
+          $err = $proc.StandardError.ReadToEnd()
+          $proc.WaitForExit()
+          if ($out -notmatch "--script") {
+            throw "Aseprite built without --script support! stderr: $err"
+          }
+          Write-Host "Verified --script option is available in aseprite.exe"
 
       - name: Create Portable Package
         shell: powershell
@@ -138,6 +156,7 @@ jobs:
             -DENABLE_OPENSSL=OFF \
             -DSKIA_DIR=$GITHUB_WORKSPACE/skia \
             -DSKIA_LIBRARY_DIR=$GITHUB_WORKSPACE/skia/out/Release-x64 \
+            -DENABLE_SCRIPTING=ON \
             -DENABLE_UPDATER=OFF \
             -DENABLE_TESTS=OFF \
             $GITHUB_WORKSPACE/aseprite
@@ -232,6 +251,7 @@ jobs:
             -DLAF_BACKEND=skia \
             -DSKIA_DIR=$GITHUB_WORKSPACE/skia \
             -DSKIA_LIBRARY_DIR=$GITHUB_WORKSPACE/skia/out/Release-arm64 \
+            -DENABLE_SCRIPTING=ON \
             -DENABLE_UPDATER=OFF \
             -DENABLE_TESTS=OFF \
             $GITHUB_WORKSPACE/aseprite
@@ -286,6 +306,7 @@ jobs:
             -DLAF_BACKEND=skia \
             -DSKIA_DIR=$GITHUB_WORKSPACE/skia \
             -DSKIA_LIBRARY_DIR=$GITHUB_WORKSPACE/skia/out/Release-x64 \
+            -DENABLE_SCRIPTING=ON \
             -DENABLE_UPDATER=OFF \
             -DENABLE_TESTS=OFF \
             $GITHUB_WORKSPACE/aseprite
